@@ -234,7 +234,16 @@ void EcatDevice::OnPdi()
 		return;
 	}
 
-	HandleAlEvents(esc_->ReadAlEvent());
+	const uint16_t events = esc_->ReadAlEvent();
+	constexpr uint16_t pdo_mask =
+		al_event::kProcessOutput | al_event::kProcessInput;
+
+	if (events != 0U && (events & pdo_mask) == events) {
+		HandlePdiEvents(events);
+		return;
+	}
+
+	HandleAlEvents(events);
 }
 
 /**
@@ -423,6 +432,8 @@ void EcatDevice::HandleAlEvents(uint16_t events)
  */
 void EcatDevice::HandlePdiEvents(uint16_t events)
 {
+	bool publish_inputs = false;
+
 	// 过程数据输出：无论哪个状态，收到 SM2 事件都算已收到首帧
 	if ((events & al_event::kProcessOutput) != 0)
 	{
@@ -452,22 +463,26 @@ void EcatDevice::HandlePdiEvents(uint16_t events)
 
 		// SSC PDI_Isr：只有输入同步类型是 SM/SM2 同步时才在这里提交输入；
 		// DC 模式由 SYNC0/SYNC1 锁存点提交，不能两处都发
-		if (state_machine_.IsInputRunning() && process_data_.Layout().tx_size > 0 && sync_.IsInputSmSynchron())
-		{
-			const SyncManagerRegisters in_registers = ReadSyncManager(*esc_, sync_manager::kProcessIn);
+		publish_inputs = state_machine_.IsInputRunning() && process_data_.Layout().tx_size > 0 && sync_.IsInputSmSynchron();
+	}
 
-			process_data_.PublishInputs(*esc_, in_registers.Address());
-		}
+	const bool input_event = (events & al_event::kProcessInput) != 0;
+	if (!publish_inputs && !input_event) {
+		return;
+	}
+
+	// 同一份 AL 事件快照内，提交输入和确认 SM3 共用本次读取的通道地址。
+	const SyncManagerRegisters in_registers = ReadSyncManager(*esc_, sync_manager::kProcessIn);
+
+	if (publish_inputs) {
+		process_data_.PublishInputs(*esc_, in_registers.Address());
 	}
 
 	// 过程数据输入：主站读走 SM3 后让缓冲重新可用
-	if ((events & al_event::kProcessInput) != 0)
+	if (input_event)
 	{
 		diagnostics_.OnSm3();
-
-		const SyncManagerRegisters registers = ReadSyncManager(*esc_, sync_manager::kProcessIn);
-
-		AcknowledgeSyncManagerArea(*esc_, registers.Address(), process_data_.Layout().tx_size);
+		AcknowledgeSyncManagerArea(*esc_, in_registers.Address(), process_data_.Layout().tx_size);
 	}
 }
 
