@@ -39,8 +39,9 @@ namespace ecat {
 class EcatDevice final
 {
 public:
-	using OutputSink  = void (*)(void* context, const uint8_t* data, uint16_t length);	// 主站数据接收者
-	using InputSource = void (*)(void* context, uint8_t* data, uint16_t length);		// 待发数据提供者
+	using OutputSink   = void (*)(void* context, const uint8_t* data, uint16_t length);	// 主站数据接收者
+	using InputSource  = void (*)(void* context, uint8_t* data, uint16_t length);		// 待发数据提供者
+	using SyncCallback = void (*)(void* context);										// DC SYNC0 通知（ISR 上下文）
 
 	EcatDevice()  = default;
 	~EcatDevice() = default;
@@ -65,6 +66,8 @@ public:
 
 	void SetOutputSink(OutputSink handler, void* context);								// 业务输出接收者
 	void SetInputSource(InputSource handler, void* context);							// 业务输入提供者
+	void SetSync0Callback(SyncCallback handler, void* context);							// DC SYNC0 回调
+	bool IsDcActive() const { return sync_.IsDcActive(); }								// 当前是否处于 DC 同步模式
 
 	bool RequestFaultReport() { return diagnostics_.RequestFaultReport(); }				// 请求线程输出保存的首次故障
 	void ClearFaultReport()   { diagnostics_.ClearFaultReport(); }						// 请求线程清除保存现场
@@ -118,6 +121,9 @@ private:
 	EcatSdoInfo      sdo_info_;									// SDO Info
 	EcatSiiService   sii_service_;								// SII 命令
 	EcatDiagnostics  diagnostics_;								// 诊断叶子
+
+	SyncCallback sync0_callback_ = nullptr;						// DC SYNC0 业务回调
+	void*        sync0_context_  = nullptr;						// DC SYNC0 回调上下文
 
 	bool     ready_ = false;									// 初始化完成
 	bool     cycle_pending_ = false;							// 有待处理的邮箱事件

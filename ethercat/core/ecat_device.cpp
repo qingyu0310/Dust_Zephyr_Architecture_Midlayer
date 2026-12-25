@@ -266,11 +266,21 @@ void EcatDevice::OnSync0()
 
 		process_data_.PublishInputs(*esc_, registers.Address());
 	}
+
+	if (sync0_callback_ != nullptr) {
+		sync0_callback_(sync0_context_);
+	}
 }
 
 /**
  * @brief ISR：SYNC1，清看门狗与锁存计数
  */
+void EcatDevice::SetSync0Callback(SyncCallback handler, void* context)
+{
+	sync0_callback_ = handler;
+	sync0_context_  = context;
+}
+
 void EcatDevice::OnSync1()
 {
 	if (!ready_) {
