@@ -141,6 +141,7 @@ uint16_t EcatProcessData::ValidateAreas(uint16_t sm2_area, uint16_t sm3_area, ui
  * @param esc     ESC 硬件
  * @param address SM2 起始地址
  */
+__attribute__((section(".isr")))
 void EcatProcessData::ConsumeOutputs(EcatEsc& esc, uint16_t address)
 {
 	if (layout_.rx_size == 0) {
@@ -162,6 +163,7 @@ void EcatProcessData::ConsumeOutputs(EcatEsc& esc, uint16_t address)
  * @param esc     ESC 硬件
  * @param address SM3 起始地址
  */
+__attribute__((section(".isr")))
 void EcatProcessData::PublishInputs(EcatEsc& esc, uint16_t address)
 {
 	if (layout_.tx_size == 0) {

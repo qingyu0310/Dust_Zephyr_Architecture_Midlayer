@@ -23,6 +23,7 @@ namespace ecat {
  * @brief SM2 事件计数并更新最大间隔
  * @param now_ms 当前毫秒
  */
+__attribute__((section(".isr")))
 void EcatDiagnostics::OnSm2(uint32_t now_ms)
 {
 	const unsigned key = irq_lock();

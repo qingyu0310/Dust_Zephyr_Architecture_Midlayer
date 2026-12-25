@@ -80,6 +80,7 @@ void WritePdiControl(EcatEsc& esc, uint16_t address, uint8_t value)
  * @param channel 通道号（0~15）
  * @return 通道寄存器快照
  */
+__attribute__((section(".isr")))
 SyncManagerRegisters ReadSyncManager(EcatEsc& esc, uint8_t channel)
 {
 	SyncManagerRegisters registers;
@@ -142,6 +143,7 @@ void DisableSyncManagerChannel(EcatEsc& esc, uint8_t channel)
  * @param address 区域起始地址
  * @param length  区域长度（字节）
  */
+__attribute__((section(".isr")))
 void AcknowledgeSyncManagerArea(EcatEsc& esc, uint16_t address, uint16_t length)
 {
 	uint8_t scratch[4] = {};

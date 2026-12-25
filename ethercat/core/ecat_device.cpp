@@ -232,6 +232,7 @@ void EcatDevice::Disable()
 /**
  * @brief ISR：PDI 中断，读 AL 事件并分发
  */
+__attribute__((section(".isr")))
 void EcatDevice::OnPdi()
 {
 	diagnostics_.OnPdi();
@@ -446,6 +447,7 @@ void EcatDevice::HandleAlEvents(uint16_t events)
  *
  * @param events 0x0220 的值
  */
+__attribute__((section(".isr")))
 void EcatDevice::HandlePdiEvents(uint16_t events)
 {
 	bool publish_inputs = false;
