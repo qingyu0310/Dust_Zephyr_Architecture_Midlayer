@@ -357,6 +357,7 @@ void EcatSync::UpdateTimestamp(EcatEsc& esc)
 /**
  * @brief PDI 收到 SM2 输出事件
  */
+__attribute__((section(".isr")))
 void EcatSync::OnProcessOutput()
 {
 	dc_.sm_running_ = true;
@@ -376,6 +377,7 @@ void EcatSync::OnProcessOutput()
  * @param input_pending 输出：该不该在这个 SYNC0 上提交输入
  * @return true=该调用 PublishInputs
  */
+__attribute__((section(".isr")))
 bool EcatSync::OnSync0(bool* input_pending)
 {
 	watchdog_.sync0_wd_counter_ = 0;

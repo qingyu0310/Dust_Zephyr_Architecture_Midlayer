@@ -256,6 +256,7 @@ void EcatDevice::OnPdi()
 /**
  * @brief ISR：SYNC0，按锁存点提交输入
  */
+__attribute__((section(".isr")))
 void EcatDevice::OnSync0()
 {
 	if (!ready_) {
