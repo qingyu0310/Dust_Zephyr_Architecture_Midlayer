@@ -121,6 +121,7 @@ private:
 	EcatSdoInfo      sdo_info_;									// SDO Info
 	EcatSiiService   sii_service_;								// SII 命令
 	EcatDiagnostics  diagnostics_;								// 诊断叶子
+	uint32_t         last_diag_ms_ = 0;							// 上次错误检查与诊断采样时刻 ms
 
 	SyncCallback sync0_callback_ = nullptr;						// DC SYNC0 业务回调
 	void*        sync0_context_  = nullptr;						// DC SYNC0 回调上下文

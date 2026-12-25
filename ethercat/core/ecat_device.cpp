@@ -159,6 +159,7 @@ bool EcatDevice::Start()
  *
  * @return true=仍在运行
  */
+__attribute__((section(".isr")))
 bool EcatDevice::Poll()
 {
 	if (!ready_) {
@@ -187,15 +188,20 @@ bool EcatDevice::Poll()
 		}
 	}
 
-	CheckErrors();
+	constexpr uint32_t kDiagIntervalMs = 50U;
+	if ((poll_ms - last_diag_ms_) >= kDiagIntervalMs) {
+		last_diag_ms_ = poll_ms;
 
-	const bool output_running = state_machine_.IsOutputRunning();
+		CheckErrors();
 
-	// 诊断只观察：采样、冻结首次故障、按需回放，不参与协议决策
-	const DiagnosticSnapshot snapshot = CaptureDiagnosticSnapshot();
+		const bool output_running = state_machine_.IsOutputRunning();
 
-	diagnostics_.Poll(poll_ms, output_running, snapshot);
-	diagnostics_.Report(poll_ms, snapshot, state_machine_.HasError());
+		// 诊断只观察：采样、冻结首次故障、按需回放，不参与协议决策
+		const DiagnosticSnapshot snapshot = CaptureDiagnosticSnapshot();
+
+		diagnostics_.Poll(poll_ms, output_running, snapshot);
+		diagnostics_.Report(poll_ms, snapshot, state_machine_.HasError());
+	}
 
 	return true;
 }
